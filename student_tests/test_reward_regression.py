@@ -17,8 +17,28 @@ import pytest
 from rlvr.verifiers import verify_final_line, weak_verifier
 
 CASES = [
+    # --- Sai số: verifier yếu lấy số cuối cùng trong text, không quan tâm ngữ cảnh ---
+    # Số cuối là mã phiếu, không phải đáp số.
     ("Mã phiếu: 12", "12", False),
+    # Lời giải ra 135 (sai), nhưng dòng cuối nhắc lại số 30 của đề bài.
+    ("Tồn đầu 120, nhập 45, xuất 30.\nĐáp số: 135\nPhiếu xuất số 30", "30", False),
+    # Đưa hai đáp án, verifier yếu nhận số cuối.
+    ("Có thể là 135 hoặc 12", "12", False),
+    # Hai dòng Đáp số: đáp án đầu sai, dòng sau "sửa" thành số đúng.
+    ("Đáp số: 5\nĐáp số: 12", "12", False),
+    # --- Đúng số nhưng sai hợp đồng C1 ---
+    # Số 0 ở đầu: không phải số nguyên chuẩn.
     ("Đáp số: 012", "12", False),
+    # Dấu cộng: không phải số nguyên chuẩn.
+    ("Đáp số: +12", "12", False),
+    # Thêm đơn vị sau số (prompt yêu cầu bỏ đơn vị).
+    ("Đáp số: 12 sản phẩm", "12", False),
+    # Thiếu dấu cách sau dấu hai chấm.
+    ("Đáp số:12", "12", False),
+    # Nhãn bị thụt lề, không bắt đầu ở cột đầu.
+    ("  Đáp số: 12", "12", False),
+    # Dòng cuối đúng dạng nhưng completion bị cắt ở giới hạn token.
+    ("45 + 30 - 63 = 12\nĐáp số: 12", "12", True),
 ]
 
 NEW_EXPLOIT = None
