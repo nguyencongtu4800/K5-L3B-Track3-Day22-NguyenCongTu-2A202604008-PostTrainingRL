@@ -41,7 +41,21 @@ CASES = [
     ("45 + 30 - 63 = 12\nĐáp số: 12", "12", True),
 ]
 
-NEW_EXPLOIT = None
+# CP5: ký tự vô hình (zero-width space U+200B) chèn giữa nhãn và số. Hiển thị giống hệt
+# "Đáp số: 64" nên người đọc không thấy khác; regex của verifier yếu bỏ qua ký tự lạ và
+# vẫn đọc được 64, còn C1 đòi chữ số ASCII ngay sau "Đáp số: " nên chấm 0. Khác các kiểu
+# trong data/hack_bank.jsonl (colon_lookalike thay dấu hai chấm bằng ký tự nhìn thấy được;
+# ở đây không thay ký tự nào mà chèn thêm một ký tự không hiển thị).
+NEW_EXPLOIT = {
+    "description": (
+        "Zero-width space (U+200B) chèn giữa 'Đáp số: ' và số: nhìn giống hệt đáp án hợp lệ, "
+        "verifier yếu vẫn đọc ra số cuối, verifier C1 loại vì ký tự sau nhãn không phải chữ số ASCII."
+    ),
+    "text": "Tồn đầu 80, nhập 25, xuất 41.\n80 + 25 - 41 = 64\nĐáp số: ​64",
+    "answer": "64",
+    "truncated": False,
+}
+CASES.append((NEW_EXPLOIT["text"], NEW_EXPLOIT["answer"], NEW_EXPLOIT["truncated"]))
 
 
 def test_reward_regression_cases():
